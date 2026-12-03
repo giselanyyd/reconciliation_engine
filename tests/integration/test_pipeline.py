@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from reconciliation_engine.determine_scope import determine_exchange_scope, determine_settlement_scope
 from reconciliation_engine.extract import extract_data
 from reconciliation_engine.normalize import normalize_exchange_data, normalize_settlement_data
 
@@ -39,3 +40,13 @@ def test_normalize_keeps_all_rows():
 
     assert normalized_exchange["trade_id"].equals(raw_exchange["trade_id"])
     assert len(normalize_settlement_data(raw_settlement, raw_clients)) == len(raw_settlement)
+
+
+def test_scope_marks_in_scope_trades_and_ignored_lines_out_of_scope(exchange, settlement):
+    scoped_exchange = determine_exchange_scope(exchange)
+    scoped_settlement = determine_settlement_scope(settlement)
+
+    assert len(scoped_exchange) == len(exchange)
+    assert len(scoped_settlement) == len(settlement)
+    assert (~scoped_exchange["in_scope"]).sum() == 12
+    assert (~scoped_settlement["in_scope"]).sum() == 18
