@@ -4,3 +4,7 @@ class ReconciliationError(Exception):
 
 class ExtractionError(ReconciliationError):
     """An input file cannot be read or is missing required columns."""
+
+
+class ReferenceDataError(ReconciliationError):
+    """A lookup table (clients, product mapping) is invalid, e.g. has duplicate keys."""
